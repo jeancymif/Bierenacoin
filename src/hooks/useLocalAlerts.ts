@@ -38,10 +38,11 @@ async function sendSystemLocalPush(title: string, body: string, tag: string): Pr
         new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 800)),
       ]);
       if (registration && 'showNotification' in registration) {
+        const iconUrl = `${import.meta.env.BASE_URL}pwa-192x192.png`;
         await registration.showNotification(title, {
           body,
-          icon: '/pwa-192x192.png',
-          badge: '/pwa-192x192.png',
+          icon: iconUrl,
+          badge: iconUrl,
           tag,
         });
         return;
@@ -49,7 +50,7 @@ async function sendSystemLocalPush(title: string, body: string, tag: string): Pr
     }
     new Notification(title, {
       body,
-      icon: '/pwa-192x192.png',
+      icon: `${import.meta.env.BASE_URL}pwa-192x192.png`,
       tag,
     });
   } catch {

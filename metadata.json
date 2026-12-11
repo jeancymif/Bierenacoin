@@ -1,0 +1,6 @@
+{
+  "name": "KinBière — Prix Bières & Happy Hours Kinshasa",
+  "description": "Comparateur de prix de bières géolocalisé à Kinshasa (CDF), Happy Hours en temps réel, disponibilité bière glacée et mode hors-ligne.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -56,6 +56,7 @@ import {
   saveCustomSpot,
   toggleFavoriteId,
 } from './utils/storage';
+import { buildApiUrl, hasBackendApi } from './utils/apiConfig';
 
 const MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? '';
 
@@ -155,10 +156,11 @@ const KinshasaAppShell: React.FC<{ quotaExceeded: boolean }> = ({ quotaExceeded 
   );
 
   useEffect(() => {
+    if (!hasBackendApi()) return;
     let active = true;
     const loadPagesConfig = async () => {
       try {
-        const res = await fetch('/api/public/pages-config');
+        const res = await fetch(buildApiUrl('/api/public/pages-config'));
         if (!res.ok) return;
         const data = (await res.json()) as PublicPagesConfig;
         if (active && data?.enabledPages) {
@@ -810,7 +812,7 @@ const KinshasaAppShell: React.FC<{ quotaExceeded: boolean }> = ({ quotaExceeded 
             />
           </div>
 
-          <div className="relative flex-1 min-h-0">
+          <div className="relative flex-1 min-h-[380px]">
             {MAPS_API_KEY ? (
               <KinshasaMapView
                 spots={filteredSpots}

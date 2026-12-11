@@ -27,6 +27,7 @@ import {
   SecurityAuditReport,
   SecurityPolicyConfig,
 } from '../types/kinbiere';
+import { buildApiUrl, hasBackendApi } from '../utils/apiConfig';
 
 interface AdminSecurityPageProps {
   spots: BarSpot[];
@@ -150,9 +151,16 @@ export const AdminSecurityPage: React.FC<AdminSecurityPageProps> = ({
   }, [pagesConfig]);
 
   const fetchAuthStatus = useCallback(async () => {
+    if (!hasBackendApi()) {
+      setStatusLoading(false);
+      setAuthError(
+        'Serveur d’administration indisponible sur cet hébergement statique. Lancez le serveur Node (Express) pour activer la console Admin.'
+      );
+      return;
+    }
     setStatusLoading(true);
     try {
-      const res = await fetch('/api/admin/status');
+      const res = await fetch(buildApiUrl('/api/admin/status'));
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
         const data = (await res.json()) as AdminStatusResponse;
@@ -179,7 +187,7 @@ export const AdminSecurityPage: React.FC<AdminSecurityPageProps> = ({
       if (!adminToken) {
         throw new Error('Session administrateur expirée.');
       }
-      const res = await fetch(url, {
+      const res = await fetch(buildApiUrl(url), {
         ...init,
         headers: {
           'Content-Type': 'application/json',
@@ -255,7 +263,7 @@ export const AdminSecurityPage: React.FC<AdminSecurityPageProps> = ({
     setAuthSubmitting(true);
     try {
       const endpoint = isClaimFlow ? '/api/admin/claim' : '/api/admin/login';
-      const res = await fetch(endpoint, {
+      const res = await fetch(buildApiUrl(endpoint), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: passcodeInput }),

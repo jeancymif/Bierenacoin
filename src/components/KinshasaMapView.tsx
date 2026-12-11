@@ -316,17 +316,18 @@ export const KinshasaMapView: React.FC<KinshasaMapViewProps> = ({
 
   return (
     <div className="relative w-full h-full min-h-[380px] bg-stone-200 overflow-hidden">
-      <GoogleMap
-        mapId="DEMO_MAP_ID"
-        internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-        defaultCenter={KINSHASA_DEFAULT_CENTER}
-        defaultZoom={13}
-        gestureHandling="greedy"
-        disableDefaultUI={true}
-        zoomControl={true}
-        onClick={handleMapClick}
-        style={{ width: '100%', height: '100%' }}
-      >
+      <div className="absolute inset-0">
+        <GoogleMap
+          mapId="DEMO_MAP_ID"
+          internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
+          defaultCenter={KINSHASA_DEFAULT_CENTER}
+          defaultZoom={13}
+          gestureHandling="greedy"
+          disableDefaultUI={true}
+          zoomControl={true}
+          onClick={handleMapClick}
+          style={{ width: '100%', height: '100%' }}
+        >
         {/* Real-time GPS user marker */}
         {userLocation && !userLocation.isOutsideKinshasa && (
           <AdvancedMarker
@@ -378,7 +379,8 @@ export const KinshasaMapView: React.FC<KinshasaMapViewProps> = ({
             />
           );
         })}
-      </GoogleMap>
+        </GoogleMap>
+      </div>
 
       {/* Top map overlay: Pick-location prompt or complete 4-color legend */}
       <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">

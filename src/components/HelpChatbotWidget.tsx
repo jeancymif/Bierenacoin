@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, RotateCcw, Send, X } from 'lucide-react';
+import { buildApiUrl, hasBackendApi } from '../utils/apiConfig';
 
 interface ChatMessage {
   id: string;
@@ -126,8 +127,8 @@ export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
       onAdminVisibilityChange?.(isUnlockSignal);
 
       // Notification en arrière-plan au serveur pour journalisation de sécurité
-      if (isOnline) {
-        void fetch('/api/chat', {
+      if (isOnline && hasBackendApi()) {
+        void fetch(buildApiUrl('/api/chat'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -152,7 +153,7 @@ export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
     setIsSending(true);
 
     try {
-      if (!isOnline) {
+      if (!isOnline || !hasBackendApi()) {
         setMessages((prev) => [
           ...prev,
           {
@@ -169,7 +170,7 @@ export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
         .slice(-10)
         .map((m) => ({ role: m.role, text: m.text }));
 
-      const res = await fetch('/api/chat', {
+      const res = await fetch(buildApiUrl('/api/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

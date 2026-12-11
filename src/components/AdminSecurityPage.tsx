@@ -153,9 +153,15 @@ export const AdminSecurityPage: React.FC<AdminSecurityPageProps> = ({
     setStatusLoading(true);
     try {
       const res = await fetch('/api/admin/status');
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const data = (await res.json()) as AdminStatusResponse;
         setAuthStatus(data);
+        setAuthError(null);
+      } else {
+        setAuthError(
+          'Serveur d’administration indisponible sur cet hébergement statique. Lancez le serveur Node (Express) pour activer la console Admin.'
+        );
       }
     } catch {
       setAuthError('Impossible de joindre le serveur de sécurité.');

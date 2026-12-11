@@ -54,6 +54,28 @@ const QUICK_PROMPTS = [
   'Comment partager un bar sur WhatsApp ?',
 ];
 
+const buildStaticAssistantReply = (
+  question: string,
+  context: HelpChatbotContext
+): string => {
+  const q = question.toLowerCase();
+  if (q.includes('cher') || q.includes('prix') || q.includes('moins')) {
+    return context.cheapestSpotSummary
+      ? `Sur ${context.activeCommune}, le spot le moins cher repéré actuellement est ${context.cheapestSpotSummary}. Ouvrez l’onglet Comparateur pour trier tous les ${context.visibleSpotsCount} spots par prix en CDF.`
+      : `Sur ${context.activeCommune}, ${context.visibleSpotsCount} spots sont affichés. Utilisez les filtres Primus, Turbo King, Tembo, Skol ou Nkoyi dans le Comparateur pour voir les meilleurs prix en CDF.`;
+  }
+  if (q.includes('action') || q.includes('happy') || q.includes('promo')) {
+    return `Il y a actuellement ${context.activeActionsCount} Action(s) Bière actives. Pour en publier une, cliquez sur « Ajouter un spot » ou ouvrez la fiche d’un bar puis activez « Action Bière / Happy Hour ».`;
+  }
+  if (q.includes('whatsapp') || q.includes('partage')) {
+    return 'Ouvrez la fiche d’un bar ou nganda puis touchez le bouton « Partager sur WhatsApp » : le nom, le prix en CDF et la position GPS seront envoyés automatiquement.';
+  }
+  if (q.includes('bracongo') || q.includes('bralima') || q.includes('bière')) {
+    return 'BièreNaCoin compare les bières Bralima (Primus, Turbo King, Mützig, Legend, Heineken), Bracongo (Skol, Nkoyi, Castel, Beaufort, Doppel, 33 Export, Guinness) et Brasimba (Simba). Retrouvez les brasseries dans Menu → Partenaires & Sponsors.';
+  }
+  return `Sur ${context.activeCommune}, vous avez accès à ${context.visibleSpotsCount} spots et ${context.activeActionsCount} Action(s) Bière. Consultez aussi Menu → Meilleur endroit pour voir les terrasses les mieux notées.`;
+};
+
 export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
   isOnline,
   context,
@@ -117,11 +139,6 @@ export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
       return;
     }
 
-    if (!isOnline) {
-      setError('Connexion internet requise pour discuter avec l’assistant.');
-      return;
-    }
-
     setError(null);
     const userMsg: ChatMessage = {
       id: `u_${Date.now()}`,
@@ -135,6 +152,18 @@ export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
     setIsSending(true);
 
     try {
+      if (!isOnline) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a_${Date.now()}`,
+            role: 'assistant',
+            text: buildStaticAssistantReply(trimmed, context),
+          },
+        ]);
+        return;
+      }
+
       const payloadMessages = nextHistory
         .filter((m) => m.id !== 'welcome')
         .slice(-10)
@@ -148,6 +177,19 @@ export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
           context,
         }),
       });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (res.status === 404 || res.status === 405 || !contentType.includes('application/json')) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a_${Date.now()}`,
+            role: 'assistant',
+            text: buildStaticAssistantReply(trimmed, context),
+          },
+        ]);
+        return;
+      }
 
       const data = (await res.json().catch(() => ({}))) as {
         reply?: string;
@@ -175,7 +217,14 @@ export const HelpChatbotWidget: React.FC<HelpChatbotWidgetProps> = ({
         },
       ]);
     } catch {
-      setError('Erreur réseau. Vérifiez votre connexion et réessayez.');
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a_${Date.now()}`,
+          role: 'assistant',
+          text: buildStaticAssistantReply(trimmed, context),
+        },
+      ]);
     } finally {
       setIsSending(false);
     }
